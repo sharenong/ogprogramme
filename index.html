@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Spelling List — Initial Consult</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #F5F0EB; padding: 24px 20px 40px; color: #1a1a1a; }
+
+.print-btn {
+  position: fixed; bottom: 24px; right: 24px;
+  padding: 10px 20px; border-radius: 12px;
+  background: #1D9E75; color: #fff;
+  font-size: 13px; font-weight: 700;
+  border: none; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+  z-index: 999;
+}
+.print-btn:hover { background: #0F6E56; }
+
+.page { max-width: 640px; margin: 0 auto; }
+
+.page-header {
+  background: #fff; border-radius: 16px;
+  border: 2px solid #E8E2DC;
+  padding: 20px 24px; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.ph-title { font-size: 20px; font-weight: 700; color: #04342C; }
+.ph-sub { font-size: 12px; color: #9A9288; margin-top: 3px; }
+.ph-note { font-size: 11.5px; color: #7A9E7A; font-style: italic; background: #E1F5EE; padding: 6px 12px; border-radius: 8px; line-height: 1.5; }
+
+/* STUDENT INFO */
+.student-bar {
+  background: #fff; border-radius: 14px;
+  border: 1.5px solid #E8E2DC;
+  padding: 12px 20px; margin-bottom: 16px;
+  display: flex; gap: 14px; flex-wrap: wrap;
+}
+.sf { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 120px; }
+.sl { font-size: 9.5px; font-weight: 700; letter-spacing: 0.07em; color: #B0A898; text-transform: uppercase; }
+.sline { height: 26px; border-bottom: 1.5px solid #E5DDD5; }
+
+/* STAGE BLOCK */
+.stage-block {
+  background: #fff; border-radius: 14px;
+  border: 2px solid #E5DDD5;
+  margin-bottom: 14px; overflow: hidden;
+}
+.stage-head {
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 10px;
+}
+.stage-num {
+  width: 28px; height: 28px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.stage-title { font-size: 13px; font-weight: 700; }
+.stage-sub { font-size: 11px; color: #9A9288; margin-top: 1px; }
+.stage-tip {
+  margin-left: auto; font-size: 11px; font-style: italic;
+  color: #9A9288; text-align: right; max-width: 200px; line-height: 1.4;
+}
+
+/* WORD TABLE */
+.word-table { width: 100%; border-collapse: collapse; }
+.word-table thead tr { border-bottom: 1.5px solid #F0EBE5; }
+.word-table th {
+  padding: 7px 16px; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.07em; color: #B0A898; text-transform: uppercase;
+  text-align: left;
+}
+.word-table th:last-child { text-align: center; }
+.word-table tbody tr { border-bottom: 1px solid #F5F0EB; }
+.word-table tbody tr:last-child { border-bottom: none; }
+.word-table td { padding: 9px 16px; }
+
+.word-num { font-size: 11px; color: #C8C0B8; font-weight: 700; width: 28px; }
+.word-text { font-size: 18px; font-weight: 700; color: #1a1a1a; font-family: 'Georgia', serif; width: 130px; }
+.word-pattern { font-size: 11px; color: #9A9288; font-style: italic; }
+.word-write { width: 160px; }
+.write-line { height: 28px; border-bottom: 1.5px solid #D5CEC8; }
+.word-mark { width: 70px; text-align: center; }
+.mark-btns { display: flex; gap: 5px; justify-content: center; }
+.mb {
+  width: 28px; height: 28px; border-radius: 7px;
+  border: 1.5px solid #E5DDD5; background: #FAFAF8;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.12s;
+}
+.mb:active { transform: scale(0.92); }
+.mb.correct { border-color: #A8C5A0; background: #E1F5EE; color: #085041; }
+.mb.error { border-color: #E08080; background: #FDF0F0; color: #8A2A2A; }
+
+/* STOP LINE */
+.stop-line {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px 10px;
+  background: #FEF8F0; border-top: 1.5px dashed #FAC775;
+}
+.stop-icon { font-size: 14px; }
+.stop-text { font-size: 11px; color: #854F0B; font-style: italic; line-height: 1.4; }
+
+/* SUMMARY */
+.summary-block {
+  background: #fff; border-radius: 14px;
+  border: 2px solid #A8C5A0;
+  padding: 16px 20px; margin-bottom: 14px;
+}
+.sum-title { font-size: 13px; font-weight: 700; color: #04342C; margin-bottom: 10px; }
+.sum-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+.sum-block { background: #F5F0EB; border-radius: 10px; padding: 10px; text-align: center; }
+.sum-num { font-size: 26px; font-weight: 700; margin-bottom: 2px; font-family: 'Georgia', serif; }
+.sum-lbl { font-size: 10px; color: #7A7068; text-transform: uppercase; letter-spacing: 0.05em; }
+.obs-label { font-size: 10px; font-weight: 700; color: #B0A898; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 5px; }
+.obs-lines { display: flex; flex-direction: column; gap: 0; }
+.obs-line { border-bottom: 1.5px solid #E5DDD5; height: 28px; }
+
+/* OBSERVATIONS */
+.obs-block {
+  background: #fff; border-radius: 14px;
+  border: 1.5px solid #E8E2DC;
+  padding: 14px 18px; margin-bottom: 14px;
+}
+.obs-title { font-size: 12px; font-weight: 700; color: #2a2a2a; margin-bottom: 10px; }
+.obs-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+.obs-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid #C8C0B8; flex-shrink: 0; margin-top: 1px; }
+.obs-text { font-size: 12px; color: #5A5048; line-height: 1.45; }
+.obs-note { flex: 1; height: 22px; border-bottom: 1.5px dashed #D5CEC8; margin-left: 4px; font-size: 12px; font-family: 'Segoe UI', Arial, sans-serif; border-top: none; border-left: none; border-right: none; background: transparent; outline: none; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .page { max-width: 100%; }
+  .print-btn { display: none; }
+  .mb { border: 1.5px solid #E5DDD5 !important; background: #fff !important; }
+  .mb.correct { border-color: #A8C5A0 !important; background: #E1F5EE !important; }
+  .mb.error { border-color: #E08080 !important; background: #FDF0F0 !important; }
+}
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨 Print / Save</button>
+
+<div class="page">
+
+  <div class="page-header">
+    <div>
+      <div class="ph-title">Spelling Assessment List</div>
+      <div class="ph-sub">Initial consult · OG Stages 2–5 · Therapist copy</div>
+    </div>
+    <div class="ph-note">Say each word clearly once.<br>Stop when errors become frequent (3+ in a row).</div>
+  </div>
+
+  <div class="student-bar">
+    <div class="sf"><div class="sl">Student</div><div class="sline"></div></div>
+    <div class="sf"><div class="sl">Date</div><div class="sline"></div></div>
+    <div class="sf"><div class="sl">Session</div><div class="sline"></div></div>
+  </div>
+
+  <!-- STAGE 2 — SHORT VOWELS -->
+  <div class="stage-block">
+    <div class="stage-head" style="background:#EEEDFE;">
+      <div class="stage-num" style="background:#7F77DD;">2</div>
+      <div>
+        <div class="stage-title" style="color:#26215C;">Stage 2 — Short vowels</div>
+        <div class="stage-sub">CVC words · all 5 vowels · should be automatic by P3</div>
+      </div>
+      <div class="stage-tip">If 3+ errors here — foundations need consolidation before moving up</div>
+    </div>
+    <table class="word-table">
+      <thead><tr><th></th><th>Say this word</th><th>Pattern</th><th>Student writes</th><th>Mark</th></tr></thead>
+      <tbody>
+        <tr><td class="word-num">1</td><td class="word-text">cat</td><td class="word-pattern">short a · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">2</td><td class="word-text">map</td><td class="word-pattern">short a · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">3</td><td class="word-text">bed</td><td class="word-pattern">short e · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">4</td><td class="word-text">pet</td><td class="word-pattern">short e · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">5</td><td class="word-text">sit</td><td class="word-pattern">short i · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">6</td><td class="word-text">dig</td><td class="word-pattern">short i · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">7</td><td class="word-text">hop</td><td class="word-pattern">short o · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">8</td><td class="word-text">fox</td><td class="word-pattern">short o · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">9</td><td class="word-text">cup</td><td class="word-pattern">short u · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">10</td><td class="word-text">bun</td><td class="word-pattern">short u · CVC</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+      </tbody>
+    </table>
+    <div class="stop-line"><div class="stop-icon">⚠️</div><div class="stop-text">If 3+ errors above — stop here. Note which vowels cause errors. Return to Stage 2 before moving on.</div></div>
+  </div>
+
+  <!-- STAGE 3 — DIGRAPHS & BLENDS -->
+  <div class="stage-block">
+    <div class="stage-head" style="background:#E6F1FB;">
+      <div class="stage-num" style="background:#378ADD;">3</div>
+      <div>
+        <div class="stage-title" style="color:#042C53;">Stage 3 — Digraphs & blends</div>
+        <div class="stage-sub">sh · ch · th · ng · ck · initial blends · final blends</div>
+      </div>
+      <div class="stage-tip">Watch for dropped consonants — "sop" for "shop" · "fog" for "frog"</div>
+    </div>
+    <table class="word-table">
+      <thead><tr><th></th><th>Say this word</th><th>Pattern</th><th>Student writes</th><th>Mark</th></tr></thead>
+      <tbody>
+        <tr><td class="word-num">11</td><td class="word-text">shop</td><td class="word-pattern">sh digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">12</td><td class="word-text">shed</td><td class="word-pattern">sh digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">13</td><td class="word-text">chat</td><td class="word-pattern">ch digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">14</td><td class="word-text">chin</td><td class="word-pattern">ch digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">15</td><td class="word-text">thin</td><td class="word-pattern">th digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">16</td><td class="word-text">that</td><td class="word-pattern">th digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">17</td><td class="word-text">ring</td><td class="word-pattern">ng digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">18</td><td class="word-text">back</td><td class="word-pattern">ck digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">19</td><td class="word-text">duck</td><td class="word-pattern">ck digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">20</td><td class="word-text">stop</td><td class="word-pattern">st initial blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">21</td><td class="word-text">frog</td><td class="word-pattern">fr initial blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">22</td><td class="word-text">drip</td><td class="word-pattern">dr initial blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">23</td><td class="word-text">flag</td><td class="word-pattern">fl initial blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">24</td><td class="word-text">clap</td><td class="word-pattern">cl initial blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">25</td><td class="word-text">grip</td><td class="word-pattern">gr initial blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">26</td><td class="word-text">hand</td><td class="word-pattern">nd final blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">27</td><td class="word-text">mint</td><td class="word-pattern">nt final blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">28</td><td class="word-text">sink</td><td class="word-pattern">nk final blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">29</td><td class="word-text">stamp</td><td class="word-pattern">st + mp blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">30</td><td class="word-text">crisp</td><td class="word-pattern">cr + sp blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+      </tbody>
+    </table>
+    <div class="stop-line"><div class="stop-icon">⚠️</div><div class="stop-text">If 3+ errors above — stop here. Note: digraph errors or blend errors? Initial or final position?</div></div>
+  </div>
+
+  <!-- STAGE 4 — MAGIC E -->
+  <div class="stage-block">
+    <div class="stage-head" style="background:#FAEEDA;">
+      <div class="stage-num" style="background:#EF9F27;">4</div>
+      <div>
+        <div class="stage-title" style="color:#412402;">Stage 4 — Magic e (VCe)</div>
+        <div class="stage-sub">a_e · i_e · o_e · u_e · silent e makes vowel long</div>
+      </div>
+      <div class="stage-tip">Watch for missing e — "cak" for "cake" · short vowel used instead</div>
+    </div>
+    <table class="word-table">
+      <thead><tr><th></th><th>Say this word</th><th>Pattern</th><th>Student writes</th><th>Mark</th></tr></thead>
+      <tbody>
+        <tr><td class="word-num">31</td><td class="word-text">cake</td><td class="word-pattern">a_e · long /ay/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">32</td><td class="word-text">name</td><td class="word-pattern">a_e · long /ay/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">33</td><td class="word-text">tape</td><td class="word-pattern">a_e · long /ay/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">34</td><td class="word-text">kite</td><td class="word-pattern">i_e · long /eye/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">35</td><td class="word-text">time</td><td class="word-pattern">i_e · long /eye/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">36</td><td class="word-text">pine</td><td class="word-pattern">i_e · long /eye/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">37</td><td class="word-text">home</td><td class="word-pattern">o_e · long /oh/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">38</td><td class="word-text">note</td><td class="word-pattern">o_e · long /oh/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">39</td><td class="word-text">tune</td><td class="word-pattern">u_e · long /oo/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">40</td><td class="word-text">cube</td><td class="word-pattern">u_e · long /oo/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">41</td><td class="word-text">grape</td><td class="word-pattern">a_e + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">42</td><td class="word-text">smile</td><td class="word-pattern">i_e + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">43</td><td class="word-text">stone</td><td class="word-pattern">o_e + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">44</td><td class="word-text">flame</td><td class="word-pattern">a_e + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+      </tbody>
+    </table>
+    <div class="stop-line"><div class="stop-icon">⚠️</div><div class="stop-text">If 3+ errors above — stop here. Note: missing silent e? Wrong vowel letter? Blend dropped?</div></div>
+  </div>
+
+  <!-- STAGE 5 — VOWEL TEAMS -->
+  <div class="stage-block">
+    <div class="stage-head" style="background:#FBEAF0;">
+      <div class="stage-num" style="background:#D4537E;">5</div>
+      <div>
+        <div class="stage-title" style="color:#4B1528;">Stage 5 — Vowel teams</div>
+        <div class="stage-sub">ai · ay · ee · ea · oa · ow · igh · ou · oi · oy — KEY target for this student</div>
+      </div>
+      <div class="stage-tip">"Right sound, wrong team" e.g. rane/rain = orthographic memory gap</div>
+    </div>
+    <table class="word-table">
+      <thead><tr><th></th><th>Say this word</th><th>Pattern</th><th>Student writes</th><th>Mark</th></tr></thead>
+      <tbody>
+        <tr><td class="word-num">45</td><td class="word-text">rain</td><td class="word-pattern">ai · /ay/ inside</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">46</td><td class="word-text">wait</td><td class="word-pattern">ai · /ay/ inside</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">47</td><td class="word-text">play</td><td class="word-pattern">ay · /ay/ end</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">48</td><td class="word-text">spray</td><td class="word-pattern">ay end + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">49</td><td class="word-text">feet</td><td class="word-pattern">ee · /ee/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">50</td><td class="word-text">sleep</td><td class="word-pattern">ee + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">51</td><td class="word-text">dream</td><td class="word-pattern">ea · /ee/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">52</td><td class="word-text">beach</td><td class="word-pattern">ea + ch</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">53</td><td class="word-text">boat</td><td class="word-pattern">oa · /oh/ inside</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">54</td><td class="word-text">coast</td><td class="word-pattern">oa + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">55</td><td class="word-text">snow</td><td class="word-pattern">ow · /oh/ end</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">56</td><td class="word-text">glow</td><td class="word-pattern">ow · /oh/ end + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">57</td><td class="word-text">night</td><td class="word-pattern">igh · /eye/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">58</td><td class="word-text">bright</td><td class="word-pattern">igh + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">59</td><td class="word-text">cloud</td><td class="word-pattern">ou · /ow/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">60</td><td class="word-text">shout</td><td class="word-pattern">ou + sh digraph</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">61</td><td class="word-text">coin</td><td class="word-pattern">oi · /oy/ inside</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">62</td><td class="word-text">point</td><td class="word-pattern">oi + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">63</td><td class="word-text">boy</td><td class="word-pattern">oy · /oy/ end</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">64</td><td class="word-text">trail</td><td class="word-pattern">ai + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">65</td><td class="word-text">groan</td><td class="word-pattern">oa + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">66</td><td class="word-text">street</td><td class="word-pattern">ee + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">67</td><td class="word-text">spoil</td><td class="word-pattern">oi + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">68</td><td class="word-text">daylight</td><td class="word-pattern">ay + igh · compound</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+      </tbody>
+    </table>
+    <div class="stop-line"><div class="stop-icon">⚠️</div><div class="stop-text">Core encoding target. Note which teams are secure vs guessed. "Right sound, wrong team" (rane/rain) = phonological knowledge intact, orthographic memory gap — good prognosis with targeted practice.</div></div>
+  </div>
+
+  <!-- STAGE 6 — R-CONTROLLED -->
+  <div class="stage-block">
+    <div class="stage-head" style="background:#E1F5EE;">
+      <div class="stage-num" style="background:#1D9E75;">6</div>
+      <div>
+        <div class="stage-title" style="color:#04342C;">Stage 6 — R-controlled vowels</div>
+        <div class="stage-sub">ar · or · er · ir · ur — the bossy R changes the vowel sound</div>
+      </div>
+      <div class="stage-tip">er/ir/ur all sound alike — no rule, must memorise · watch for berd/bird</div>
+    </div>
+    <table class="word-table">
+      <thead><tr><th></th><th>Say this word</th><th>Pattern</th><th>Student writes</th><th>Mark</th></tr></thead>
+      <tbody>
+        <tr><td class="word-num">69</td><td class="word-text">star</td><td class="word-pattern">ar · /ar/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">70</td><td class="word-text">farm</td><td class="word-pattern">ar · /ar/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">71</td><td class="word-text">corn</td><td class="word-pattern">or · /or/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">72</td><td class="word-text">sport</td><td class="word-pattern">or + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">73</td><td class="word-text">fern</td><td class="word-pattern">er · /er/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">74</td><td class="word-text">bird</td><td class="word-pattern">ir · /er/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">75</td><td class="word-text">shirt</td><td class="word-pattern">ir · /er/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">76</td><td class="word-text">turn</td><td class="word-pattern">ur · /er/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">77</td><td class="word-text">burn</td><td class="word-pattern">ur · /er/</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+        <tr><td class="word-num">78</td><td class="word-text">storm</td><td class="word-pattern">or + blend</td><td class="word-write"><div class="write-line"></div></td><td class="word-mark"><div class="mark-btns"><div class="mb" onclick="toggleMark(this,'correct')">✓</div><div class="mb" onclick="toggleMark(this,'error')">✗</div></div></td></tr>
+      </tbody>
+    </table>
+    <div class="stop-line"><div class="stop-icon">⚠️</div><div class="stop-text">Stage 6 is extension for P3 — only attempt if Stages 2–5 are mostly secure. Note er/ir/ur confusion specifically.</div></div>
+  </div>
+
+  <!-- SUMMARY -->
+  <div class="summary-block">
+    <div class="sum-title">Quick tally</div>
+    <div class="sum-grid">
+      <div class="sum-block"><div class="sum-num" id="totalCorrect" style="color:#0F6E56;">—</div><div class="sum-lbl">Correct</div></div>
+      <div class="sum-block"><div class="sum-num" id="totalError" style="color:#C05050;">—</div><div class="sum-lbl">Errors</div></div>
+      <div class="sum-block"><div class="sum-num" id="totalPct" style="color:#BA7517;">—</div><div class="sum-lbl">Accuracy</div></div>
+    </div>
+    <div class="obs-label">Highest stage completed without errors</div>
+    <div class="obs-lines"><div class="obs-line"></div></div>
+  </div>
+
+  <!-- QUALITATIVE OBSERVATIONS -->
+  <div class="obs-block">
+    <div class="obs-title">Qualitative observations — tick all that apply</div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Taps / segments sounds before writing (good phonological awareness)</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Guesses without tapping (impulsive encoding — needs slowing down strategy)</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Right sound, wrong spelling pattern (e.g. rane for rain — orthographic memory gap)</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Wrong vowel sound entirely (e.g. ron for rain — phonological gap)</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Drops consonants from blends (e.g. sop for stop)</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Missing silent e (e.g. cak for cake)</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Self-corrects — notices own errors</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Does NOT self-correct — does not notice errors</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Shuts down / avoids when stuck</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Stays engaged and willing to try</div></div>
+    <div class="obs-row"><div class="obs-check"></div><div class="obs-text">Any reversals noted (b/d, p/q) — </div><input class="obs-note" type="text" placeholder="note which words…"></div>
+    <div class="obs-row" style="margin-top:8px;">
+      <div style="flex:1;">
+        <div class="obs-label" style="margin-bottom:4px;">Other notes</div>
+        <div class="obs-lines"><div class="obs-line"></div><div class="obs-line"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end page -->
+
+<script>
+function toggleMark(btn, type) {
+  const parent = btn.parentElement;
+  const btns = parent.querySelectorAll('.mb');
+  btns.forEach(b => { b.classList.remove('correct','error'); });
+  if (type === 'correct') btn.classList.add('correct');
+  else btn.classList.add('error');
+  updateTally();
+}
+
+function updateTally() {
+  const corrects = document.querySelectorAll('.mb.correct').length;
+  const errors = document.querySelectorAll('.mb.error').length;
+  const rated = corrects + errors;
+  const pct = rated > 0 ? Math.round((corrects / rated) * 100) : 0;
+  document.getElementById('totalCorrect').textContent = corrects || '—';
+  document.getElementById('totalError').textContent = errors || '—';
+  document.getElementById('totalPct').textContent = rated > 0 ? pct + '%' : '—';
+}
+</script>
+</body>
+</html>
